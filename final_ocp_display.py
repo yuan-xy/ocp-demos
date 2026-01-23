@@ -10,7 +10,7 @@ import vtk
 # OCP imports
 from OCP.IVtkOCC import IVtkOCC_Shape, IVtkOCC_ShapeMesher
 from OCP.IVtkVTK import IVtkVTK_ShapeData, IVtkVTK_View
-from OCP.Quantity import Quantity_Color, Quantity_NOC_RED, Quantity_NOC_GREEN, Quantity_NOC_BLUE
+from OCP.Quantity import Quantity_Color, Quantity_NOC_RED, Quantity_NOC_GREEN, Quantity_NOC_BLUE, Quantity_TOC_RGB
 from OCP.Quantity import Quantity_NOC_YELLOW, Quantity_NOC_CYAN, Quantity_NOC_MAGENTA
 from OCP.gp import gp_Pnt
 from OCP.TopoDS import TopoDS_Vertex
@@ -269,7 +269,7 @@ def rgb_color(r: float, g: float, b: float) -> Quantity_Color:
         g: Green component (0-1)
         b: Blue component (0-1)
     """
-    return Quantity_Color(r, g, b, 0)  # 0 = Quantity_TOC_RGB
+    return Quantity_Color(r, g, b, Quantity_TOC_RGB)
 
 
 def show_all():
@@ -279,7 +279,7 @@ def show_all():
 
 
 # For backward compatibility with pythonocc-core style
-def show_object(obj, name: Optional[str] = None, options: Optional[dict] = None):
+def show_object(obj, name: Optional[str] = None, options: Optional[dict] = None, color=None):
     """
     Add an object to the global display.
     
@@ -287,10 +287,11 @@ def show_object(obj, name: Optional[str] = None, options: Optional[dict] = None)
         obj: OCP object to display
         name: Optional name (ignored, kept for compatibility)
         options: Optional dictionary with 'color' key
+        color: Optional color (Quantity_Color, string, or RGB tuple)
     """
-    color = None
-    if options and 'color' in options:
-        color = options['color']
+    color_param = color
+    if color_param is None and options and 'color' in options:
+        color_param = options['color']
     
     display = get_display()
-    display.add_shape(obj, color)
+    display.add_shape(obj, color_param)
