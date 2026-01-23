@@ -13,6 +13,7 @@ from OCP.IVtkVTK import IVtkVTK_ShapeData, IVtkVTK_View
 from OCP.Quantity import Quantity_Color, Quantity_NOC_RED, Quantity_NOC_GREEN, Quantity_NOC_BLUE
 from OCP.Quantity import Quantity_NOC_YELLOW, Quantity_NOC_CYAN, Quantity_NOC_MAGENTA
 from OCP.gp import gp_Pnt
+from OCP.TopoDS import TopoDS_Vertex
 
 # Global display instance
 _global_display = None
@@ -75,7 +76,7 @@ class OCPDisplay:
     def _setup_vtk_window(self):
         """Set up the VTK display window."""
         # Configure renderer
-        self.renderer.SetBackground(0.1, 0.2, 0.4)
+        self.renderer.SetBackground(1.0, 1.0, 1.0)
         
         # Create render window
         self.render_window.AddRenderer(self.renderer)
@@ -122,6 +123,13 @@ class OCPDisplay:
         # Set color if provided
         if color is not None:
             self._apply_color_to_actor(actor, color)
+        
+        # Special handling for vertices
+        if isinstance(shape, TopoDS_Vertex):
+            prop = actor.GetProperty()
+            prop.SetPointSize(10)
+            if color is None:
+                prop.SetColor(0, 0, 0)  # Black for better contrast
         
         # Add actor to renderer
         self.renderer.AddActor(actor)
