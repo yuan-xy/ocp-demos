@@ -63,5 +63,21 @@ show_object(edge1, name="B-spline 1", options={'color': red_color()})
 show_object(edge2, name="B-spline 2", options={'color': green_color()})
 show_object(edge3, name="B-spline 3", options={'color': blue_color()})
 
+# Display control points from harray
+for i in range(1, 6):
+    pnt2d = harray(i)
+    from OCP.gp import gp_Pnt
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
+    vertex = BRepBuilderAPI_MakeVertex(gp_Pnt(pnt2d.X(), pnt2d.Y(), 0)).Vertex()
+    show_object(vertex, options={'color': yellow_color()})
+
+# Display control points from harray2
+for i in range(1, 6):
+    pnt2d = harray2(i)
+    from OCP.gp import gp_Pnt
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
+    vertex = BRepBuilderAPI_MakeVertex(gp_Pnt(pnt2d.X(), pnt2d.Y(), 0)).Vertex()
+    show_object(vertex, options={'color': yellow_color()})
+
 show_all()
 

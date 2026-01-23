@@ -127,7 +127,9 @@ class OCPDisplay:
         # Special handling for vertices
         if isinstance(shape, TopoDS_Vertex):
             prop = actor.GetProperty()
+            prop.SetRepresentationToPoints()
             prop.SetPointSize(10)
+            # breakpoint()
             if color is None:
                 prop.SetColor(0, 0, 0)  # Black for better contrast
         
