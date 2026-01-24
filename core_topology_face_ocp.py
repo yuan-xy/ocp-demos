@@ -17,6 +17,7 @@ from OCP.BRepBuilderAPI import (
 from OCP.TColgp import TColgp_Array2OfPnt
 from OCP.GeomAPI import GeomAPI_PointsToBSplineSurface
 from OCP.GeomAbs import GeomAbs_C2
+from OCP.GeomAbs import *
 from OCP.Geom2d import Geom2d_Line
 
 from final_ocp_display import show_object, show_all, red_color, green_color, blue_color, yellow_color, rgb_color
