@@ -84,14 +84,14 @@ def cut():
     # cqSphere = cq.Shape(Sphere)
     # cqCut = cq.Shape(Cut)
     # breakpoint()
-    show_object(Box, color=red_color())
+    show_object(Box, color=red_color(), alpha=0.1)
     show_object(Cut, color=blue_color())
 
 
 if __name__ == "__main__":
-    fuse()
-    common()
-    slicer()
-    section()
+    # fuse()
+    # common()
+    # slicer()
+    # section()
     cut()
     show_all()

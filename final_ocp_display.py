@@ -132,6 +132,9 @@ class OCPDisplay:
             # breakpoint()
             if color is None:
                 prop.SetColor(0, 0, 0)  # Black for better contrast
+            elif isinstance(color, tuple) and len(color) == 4:
+                # RGBA tuple, ensure opacity is set
+                prop.SetOpacity(color[3])
         
         # Add actor to renderer
         self.renderer.AddActor(actor)
@@ -278,8 +281,61 @@ def show_all():
     display.show()
 
 
+def _combine_color_and_alpha(color, alpha: float):
+    """
+    Combine color and alpha into an RGBA tuple.
+    
+    Args:
+        color: Color specification (Quantity_Color, str, RGB tuple, RGBA tuple, or None)
+        alpha: Alpha value (0.0-1.0)
+    
+    Returns:
+        RGBA tuple (r, g, b, a) or original color if no transformation needed
+    """
+    if color is None:
+        # Default to red with alpha
+        return (1.0, 0.0, 0.0, alpha)
+    
+    # Module-level color map for string colors
+    color_map = {
+        'red': (1.0, 0.0, 0.0),
+        'green': (0.0, 1.0, 0.0),
+        'blue': (0.0, 0.0, 1.0),
+        'yellow': (1.0, 1.0, 0.0),
+        'cyan': (0.0, 1.0, 1.0),
+        'magenta': (1.0, 0.0, 1.0),
+    }
+    
+    if isinstance(color, Quantity_Color):
+        r, g, b = color.Red(), color.Green(), color.Blue()
+        return (r, g, b, alpha)
+    
+    elif isinstance(color, str):
+        if color.lower() in color_map:
+            r, g, b = color_map[color.lower()]
+            return (r, g, b, alpha)
+        else:
+            # Unknown color name, default to red
+            print(f"Warning: Unknown color name '{color}'. Using default red.")
+            return (1.0, 0.0, 0.0, alpha)
+    
+    elif isinstance(color, tuple):
+        if len(color) == 3:
+            # RGB tuple
+            return (color[0], color[1], color[2], alpha)
+        elif len(color) == 4:
+            # RGBA tuple, replace alpha
+            return (color[0], color[1], color[2], alpha)
+        else:
+            raise ValueError(f"Invalid color tuple length: {len(color)}. Expected 3 or 4.")
+    
+    else:
+        # Unknown color type, return as-is (will be handled by add_shape)
+        return color
+
+
 # For backward compatibility with pythonocc-core style
-def show_object(obj, name: Optional[str] = None, options: Optional[dict] = None, color=None):
+def show_object(obj, name: Optional[str] = None, options: Optional[dict] = None, color=None, alpha: float = 1.0):
     """
     Add an object to the global display.
     
@@ -288,10 +344,19 @@ def show_object(obj, name: Optional[str] = None, options: Optional[dict] = None,
         name: Optional name (ignored, kept for compatibility)
         options: Optional dictionary with 'color' key
         color: Optional color (Quantity_Color, string, or RGB tuple)
+        alpha: Transparency value (0.0 = fully transparent, 1.0 = fully opaque)
     """
+    # Validate alpha
+    if not 0.0 <= alpha <= 1.0:
+        raise ValueError(f"alpha must be between 0.0 and 1.0, got {alpha}")
+    
     color_param = color
     if color_param is None and options and 'color' in options:
         color_param = options['color']
+    
+    # If alpha is not 1.0, we need to combine color and alpha into RGBA tuple
+    if alpha < 1.0 or (isinstance(color_param, tuple) and len(color_param) == 4):
+        color_param = _combine_color_and_alpha(color_param, alpha)
     
     display = get_display()
     display.add_shape(obj, color_param)
