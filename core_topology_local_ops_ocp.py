@@ -361,7 +361,7 @@ def brep_feat_extrusion_protrusion():
 
 if __name__ == "__main__":
     # extrusion()
-    # brepfeat_prism()
+    brepfeat_prism()
     # thick_solid()
     # offset_cube()
     # split_shape()

@@ -11,7 +11,7 @@ import vtk
 from OCP.IVtkOCC import IVtkOCC_Shape, IVtkOCC_ShapeMesher
 from OCP.IVtkVTK import IVtkVTK_ShapeData, IVtkVTK_View
 from OCP.Quantity import Quantity_Color, Quantity_NOC_RED, Quantity_NOC_GREEN, Quantity_NOC_BLUE, Quantity_TOC_RGB
-from OCP.Quantity import Quantity_NOC_YELLOW, Quantity_NOC_CYAN, Quantity_NOC_MAGENTA
+from OCP.Quantity import Quantity_NOC_YELLOW, Quantity_NOC_CYAN, Quantity_NOC_MAGENTA, Quantity_NOC_BLACK
 from OCP.gp import gp_Pnt
 from OCP.TopoDS import TopoDS_Vertex
 
@@ -182,6 +182,12 @@ class OCPDisplay:
             print("Warning: No shapes added to display.")
             return
         
+        # Check for test mode
+        import os
+        if os.environ.get('OCP_TEST_MODE') == '1':
+            print("Test mode: Skipping window display.")
+            return
+        
         # Fit view to all actors
         self.renderer.ResetCamera()
         
@@ -262,6 +268,10 @@ def cyan_color() -> Quantity_Color:
 def magenta_color() -> Quantity_Color:
     """Create a magenta color."""
     return Quantity_Color(Quantity_NOC_MAGENTA)
+
+def black_color() -> Quantity_Color:
+    """Create a black color."""
+    return Quantity_Color(Quantity_NOC_BLACK)
 
 def rgb_color(r: float, g: float, b: float) -> Quantity_Color:
     """

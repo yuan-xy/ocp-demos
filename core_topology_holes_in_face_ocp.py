@@ -10,8 +10,8 @@ from final_ocp_display import show_object, show_all, red_color, green_color, blu
 def holes_in_face():
     aPlane = gp_Pln()
     aCircle1 = gp_Circ(gp_Ax2(gp_Pnt(0,0,0), gp_Dir(0,0,1)), 1.0)
-    aCircle2 = gp_Circ(gp_Ax2(gp_Pnt(0,0,0), gp_Dir(0,0,1)), 1.0)
-    aCircle3 = gp_Circ(gp_Ax2(gp_Pnt(0,0,0), gp_Dir(0,0,1)), 1.0)
+    aCircle2 = gp_Circ(gp_Ax2(gp_Pnt(0,0,0), gp_Dir(0,0,1)), 2.0)
+    aCircle3 = gp_Circ(gp_Ax2(gp_Pnt(0,0,0), gp_Dir(0,0,1)), 3.0)
 
     aCircle1.SetLocation(gp_Pnt(3.0, 3.0, 0.0))
     aCircle2.SetLocation(gp_Pnt(7.0, 3.0, 0.0))
