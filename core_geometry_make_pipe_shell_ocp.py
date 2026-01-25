@@ -1,11 +1,15 @@
 from OCP.BRepOffsetAPI import BRepOffsetAPI_MakePipeShell
-from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeWire
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeWire, BRepBuilderAPI_MakeSolid
+from OCP.BRepOffsetAPI import BRepOffsetAPI_MakeOffsetShape
 from OCP.Geom import Geom_BezierCurve
 from OCP.Law import Law_Linear
 from OCP.TColgp import TColgp_Array1OfPnt
 from OCP.gp import gp_Circ, gp_Pnt, gp_Dir, gp_Ax2
+from OCP.TopAbs import TopAbs_SHELL
+from OCP.TopExp import TopExp_Explorer
+from OCP.TopoDS import TopoDS
 
-from final_ocp_display import show_object, show_all, red_color, green_color, blue_color
+from final_ocp_display import show_object, show_all, red_color, green_color, blue_color, magenta_color
 
 
 def create_pipe_shell():
@@ -44,6 +48,41 @@ def create_pipe_shell():
     return brep1.Shape(), bz_curv_wire, circle_wire
 
 
+def convert_shell_to_solid(shell_shape):
+    """Convert a shell to a solid if possible"""
+    # Check if the shape is a shell
+    explorer = TopExp_Explorer()
+    explorer.Init(shell_shape, TopAbs_SHELL)
+    if not explorer.More():
+        print("Shape is not a shell, returning original shape")
+        return shell_shape
+    
+    # Get the first shell
+    shell = TopoDS.Shell_s(explorer.Current())
+    
+    # Try to make a solid from the shell
+    solid_maker = BRepBuilderAPI_MakeSolid(shell)
+    if solid_maker.IsDone():
+        solid = solid_maker.Solid()
+        print("Successfully converted shell to solid")
+        return solid
+    else:
+        print("Failed to convert shell to solid, trying offset...")
+        # Try to create a thick solid by offsetting
+        try:
+            offset_maker = BRepOffsetAPI_MakeOffsetShape()
+            offset_maker.PerformBySimple(shell, 0.1)  # 0.1mm thickness
+            if offset_maker.IsDone():
+                offset_shape = offset_maker.Shape()
+                print("Created solid with thickness using offset")
+                return offset_shape
+        except:
+            pass
+        
+        print("All conversion attempts failed, returning original shell")
+        return shell_shape
+
+
 if __name__ == "__main__":
     # Create the pipe shell
     pipe_shape, spine_wire, profile_wire = create_pipe_shell()
@@ -53,8 +92,21 @@ if __name__ == "__main__":
     print("Profile: Circle with radius 1")
     print("Law: Linear evolution from radius 0.5 to 1.0")
     
+    # Convert shell to solid
+    solid_shape = convert_shell_to_solid(pipe_shape)
+    from OCP.STEPControl import STEPControl_Writer, STEPControl_AsIs
+    from OCP.Interface import Interface_Static
+    from OCP.IFSelect import IFSelect_ReturnStatus
+    writer = STEPControl_Writer()
+    writer.Transfer(solid_shape, STEPControl_AsIs)
+    writer.Write("solid_shape.step")
+    print("Exported solid_shape to solid_shape.step")
+    
     # Display the pipe shell in green with transparency
-    show_object(pipe_shape, color=green_color(), alpha=0.1)
+    # show_object(pipe_shape, color=green_color(), alpha=0.3)
+    
+    # Display the solid in magenta
+    show_object(solid_shape, color=magenta_color(), alpha=0.7)
     
     # Display the spine wire in red
     show_object(spine_wire, color=red_color())
