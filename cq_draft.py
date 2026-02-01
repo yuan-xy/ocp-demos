@@ -14,7 +14,6 @@ from OCP.BRep import BRep_Builder
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
 from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.GeomAPI import GeomAPI_ProjectPointOnSurf
-from final_ocp_display import show_object, show_all, red_color, green_color, blue_color, yellow_color
 
 
 def apply_draft_to_face(
@@ -124,133 +123,15 @@ def _get_face_normal(face: TopoDS_Face) -> gp_Dir:
     normal_vec = d1u.Crossed(d1v)
     return gp_Dir(normal_vec)
 
-# 高级版本：支持更多参数和自动中性面检测
-class FaceDraft:
-    """面拔模工具类"""
-    def __init__(self, model: cq.Workplane):
-        self.model = model
-        cq_shape = model.val() if hasattr(model, 'val') else model.objects[0]
-        self.shape = cq_shape.wrapped
 
-    def draft_face(
-        self,
-        face_selector: str = None,
-        face_object: Union[cq.Face, List[cq.Face]] = None,
-        angle_degrees: float = 10.0,
-        neutral_plane: str = "auto",  # "auto", "same", "offset", "custom"
-        draft_direction: str = "normal",  # "normal", "reverse", "custom"
-        preview: bool = False
-    ) -> cq.Workplane:
-        """
-        对模型的面进行拔模
-        参数:
-            face_selector: 面选择器字符串（如"<X", ">Z"等）
-            face_object: 直接提供Face对象
-            angle_degrees: 拔模角度
-            neutral_plane: 中性面类型
-            draft_direction: 拔模方向
-            preview: 是否预览而不实际应用
-        返回:
-            拔模后的模型
-        """
-        # 获取要拔模的面
-        if face_selector:
-            cq_faces = self.model.faces(face_selector).vals()
-            faces = [f.wrapped for f in cq_faces]
-        elif face_object:
-            if isinstance(face_object, cq.Face):
-                faces = [face_object.wrapped]
-            elif isinstance(face_object, list):
-                faces = [f.wrapped for f in face_object]
-            else:
-                # 假设已经是OCP面
-                faces = [face_object]
-        else:
-            raise ValueError("必须提供face_selector或face_object")
-        
-        # 创建拔模操作器
-        draft = BRepOffsetAPI_DraftAngle(self.shape)
-        for face in faces:
-            # 获取面的几何信息
-            if not _is_planar_surface(BRep_Tool.Surface_s(face)):
-                print("跳过非平面")
-                continue
-            # 计算拔模参数
-            neutral_plane_gp = self._get_neutral_plane(face, neutral_plane)
-            draft_direction_gp = self._get_draft_direction(face, draft_direction)
-            # 添加拔模
-            # 参数顺序：面、方向、角度（弧度）、中性面
-            draft.Add(
-                face,
-                draft_direction_gp,
-                angle_degrees * math.pi / 180.0,
-                neutral_plane_gp
-            )
-        # 构建拔模
-        draft.Build()
-        if preview:
-            # 返回预览而不修改原模型
-            from cadquery.occ_impl.shapes import Shape
-            cq_result_shape = Shape(draft.Shape())
-            return cq.Workplane(cq_result_shape)
-        else:
-            from cadquery.occ_impl.shapes import Shape
-            cq_result_shape = Shape(draft.Shape())
-            return cq.Workplane(cq_result_shape)
-        
-    def _get_neutral_plane(self, face: TopoDS_Face, neutral_type: str) -> gp_Pln:
-        """根据类型获取中性面"""
-        # 简化：总是使用XY平面作为中性面
-        return gp_Pln(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1))
-        
-    def _get_draft_direction(self, face: TopoDS_Face, direction_type: str) -> gp_Dir:
-        """根据类型获取拔模方向"""
-        # 简化：总是使用Z方向
-        return gp_Dir(0, 0, 1)
-
-
-def example_usage():
-    # 1. 创建模型
-    model = cq.Workplane("XY").box(30, 30, 10)
-    # 2. 选择要拔模的面
-    face = model.faces("<X").val()  # 获取Face对象
-    # 3. 应用拔模（方法1：直接使用函数）
-    result = apply_draft_to_face(model, face, angle_degrees=10.0)
-    # 4. 显示结果（如果show_object可用）
-    try:
-        from final_ocp_display import show_object
-        show_object(result, name="drafted_model")
-    except ImportError:
-        print("显示功能不可用，继续执行...")
-    # 方法2：使用工具类
-    drafter = FaceDraft(model)
-    result2 = drafter.draft_face(
-        face_selector="<X",
-        angle_degrees=10.0,
-        neutral_plane="auto",
-        draft_direction="normal"
-    )
-    return result, result2
-
-
-def complex_example():
-    # 创建复杂模型
-    model = cq.Workplane("XY").box(50, 40, 20).edges("|Z").fillet(5)
-    # 选择所有垂直面进行拔模
-    vertical_faces = model.faces("|Z").vals()
-    # 对每个面应用拔模（不同角度）
-    result = model
-    for i, face in enumerate(vertical_faces):
-        angle = 5.0 + i * 2.0  # 不同角度
-        result = apply_draft_to_face(result, face, angle_degrees=angle)
-    return result
-
-if __name__ == "__main__":
+if True or __name__ == "__main__":
     # 简单测试
     model = cq.Workplane("XY").box(30, 30, 10).faces(">Z").hole(15)
-    face = model.faces("%CYLINDER").val()
+    show_object(model)
+    face = model.faces("<X").val()
     # 应用10度拔模
-    drafted_model = apply_draft_to_face(model, face, 10.0)
+    drafted_model = apply_draft_to_face(model, face, 20.0)
+    show_object(drafted_model)
     # 验证结果
     print(f"原始模型体积: {model.val().Volume()}")
     print(f"拔模后模型体积: {drafted_model.val().Volume()}")
